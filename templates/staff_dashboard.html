@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>工作人员首页 - 图书借阅管理系统</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="brand">📚 图书借阅管理系统</div>
+        <div class="nav-links">
+            <a href="{{ url_for('staff_dashboard') }}" class="active">首页</a>
+            <a href="{{ url_for('staff_borrow') }}">办理借书</a>
+            <a href="{{ url_for('staff_return') }}">办理还书</a>
+        </div>
+        <div class="user-info">
+            👔 <span>{{ session.user_name }}</span>（工作人员）
+            <a href="{{ url_for('logout') }}" class="btn-logout">退出</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            <div class="flash-messages">
+                {% for category, message in messages %}
+                <div class="flash flash-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            </div>
+            {% endif %}
+        {% endwith %}
+
+        {% if overdue_list %}
+        <div class="card" style="border:1px solid #f44336;">
+            <h2 style="color:#f44336;border-bottom-color:#f44336;">⚠️ 超期未还（共 {{ overdue_list|length }} 条）</h2>
+            <div class="borrow-list">
+                {% for b in overdue_list %}
+                <div class="borrow-item overdue">
+                    <div class="info">
+                        <div class="book-title">《{{ b.book_title }}》 — {{ b.user_name }}</div>
+                        <div class="meta">借阅日期：{{ b.borrow_date }} | 应还日期：{{ b.due_date }} | 已超期 {{ b.overdue_days }} 天 | 罚款：{{ b.overdue_days }} 元</div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="card">
+            <h2>📤 全部进行中的借阅</h2>
+            {% if active_borrows %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>记录ID</th>
+                        <th>读者</th>
+                        <th>图书</th>
+                        <th>借阅日期</th>
+                        <th>应还日期</th>
+                        <th>状态</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for b in active_borrows %}
+                    <tr>
+                        <td>{{ b.id }}</td>
+                        <td>{{ b.user_name }}</td>
+                        <td>{{ b.book_title }}</td>
+                        <td>{{ b.borrow_date }}</td>
+                        <td>{{ b.due_date }}</td>
+                        <td>
+                            {% if b.due_date < today %}
+                            <span class="badge badge-danger">已超期</span>
+                            {% else %}
+                            <span class="badge badge-info">正常</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <p style="color:#999;padding:20px;">暂无进行中的借阅</p>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>

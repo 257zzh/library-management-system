@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>办理还书 - 图书借阅管理系统</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="brand">📚 图书借阅管理系统</div>
+        <div class="nav-links">
+            <a href="{{ url_for('staff_dashboard') }}">首页</a>
+            <a href="{{ url_for('staff_borrow') }}">办理借书</a>
+            <a href="{{ url_for('staff_return') }}" class="active">办理还书</a>
+        </div>
+        <div class="user-info">
+            👔 <span>{{ session.user_name }}</span>（工作人员）
+            <a href="{{ url_for('logout') }}" class="btn-logout">退出</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            <div class="flash-messages">
+                {% for category, message in messages %}
+                <div class="flash flash-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            </div>
+            {% endif %}
+        {% endwith %}
+
+        <div class="card">
+            <h2>📥 办理还书</h2>
+            <form class="search-bar" method="GET">
+                <input type="text" name="search" placeholder="搜索读者姓名或用户名..." value="{{ search }}" required>
+                <button type="submit" class="btn btn-primary">查找</button>
+            </form>
+
+            {% if search and records %}
+            <table style="margin-top:16px;">
+                <thead>
+                    <tr>
+                        <th>记录ID</th>
+                        <th>读者</th>
+                        <th>图书</th>
+                        <th>借阅日期</th>
+                        <th>应还日期</th>
+                        <th>状态</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in records %}
+                    <tr>
+                        <td>{{ r.id }}</td>
+                        <td>{{ r.user_name }}（{{ r.username }}）</td>
+                        <td>{{ r.book_title }}</td>
+                        <td>{{ r.borrow_date }}</td>
+                        <td>{{ r.due_date }}</td>
+                        <td>
+                            {% if r.due_date < today %}
+                            <span class="badge badge-danger">已超期</span>
+                            {% else %}
+                            <span class="badge badge-info">正常</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <form method="POST" style="display:inline;">
+                                <input type="hidden" name="record_id" value="{{ r.id }}">
+                                <button type="submit" class="btn btn-success btn-sm"
+                                    onclick="return confirm('确认归还《{{ r.book_title }}》？{% if r.due_date < today %}\n超期将自动计算罚款。{% endif %}')">确认归还</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% elif search and not records %}
+            <p style="color:#999;padding:20px;">未找到该读者的在借记录</p>
+            {% else %}
+            <p style="color:#999;padding:20px;">请输入读者姓名或用户名进行搜索</p>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>

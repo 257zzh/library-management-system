@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>借阅记录 - 图书借阅管理系统</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="brand">📚 图书借阅管理系统</div>
+        <div class="nav-links">
+            <a href="{{ url_for('reader_dashboard') }}">我的首页</a>
+            <a href="{{ url_for('reader_books') }}">浏览图书</a>
+            <a href="{{ url_for('reader_history') }}" class="active">借阅记录</a>
+        </div>
+        <div class="user-info">
+            📖 <span>{{ session.user_name }}</span>（读者）
+            <a href="{{ url_for('logout') }}" class="btn-logout">退出</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            <div class="flash-messages">
+                {% for category, message in messages %}
+                <div class="flash flash-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            </div>
+            {% endif %}
+        {% endwith %}
+
+        <div class="card">
+            <h2>📋 我的借阅记录</h2>
+            {% if records %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>图书</th>
+                        <th>作者</th>
+                        <th>借阅日期</th>
+                        <th>应还日期</th>
+                        <th>归还日期</th>
+                        <th>罚款</th>
+                        <th>状态</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in records %}
+                    <tr>
+                        <td><strong>{{ r.title }}</strong></td>
+                        <td>{{ r.author }}</td>
+                        <td>{{ r.borrow_date }}</td>
+                        <td>{{ r.due_date }}</td>
+                        <td>{{ r.return_date or '—' }}</td>
+                        <td>{% if r.fine > 0 %}¥{{ "%.0f"|format(r.fine) }}{% else %}—{% endif %}</td>
+                        <td>
+                            {% if r.status == 'returned' %}
+                            <span class="badge badge-success">已归还</span>
+                            {% else %}
+                            <span class="badge badge-info">借阅中</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <p style="color:#999;padding:20px;">暂无借阅记录</p>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>工作人员管理 - 图书借阅管理系统</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="brand">📚 图书借阅管理系统</div>
+        <div class="nav-links">
+            <a href="{{ url_for('admin_dashboard') }}">首页</a>
+            <a href="{{ url_for('admin_books') }}">图书管理</a>
+            <a href="{{ url_for('admin_readers') }}">读者管理</a>
+            <a href="{{ url_for('admin_staff') }}" class="active">工作人员</a>
+            <a href="{{ url_for('admin_records') }}">借阅记录</a>
+        </div>
+        <div class="user-info">
+            👑 <span>{{ session.user_name }}</span>（管理员）
+            <a href="{{ url_for('logout') }}" class="btn-logout">退出</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            <div class="flash-messages">
+                {% for category, message in messages %}
+                <div class="flash flash-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            </div>
+            {% endif %}
+        {% endwith %}
+
+        <div class="card">
+            <h2>👔 工作人员管理</h2>
+            <button class="btn btn-primary" onclick="openAddForm()" style="margin-bottom:16px;">＋ 添加工作人员</button>
+
+            <div id="staff-form" class="modal">
+                <div class="modal-content">
+                    <h3>添加工作人员</h3>
+                    <form method="POST" action="{{ url_for('admin_add_staff') }}">
+                        <div class="form-group">
+                            <label>姓名</label>
+                            <input type="text" name="name" placeholder="请输入姓名" required>
+                        </div>
+                        <div class="form-group">
+                            <label>用户名</label>
+                            <input type="text" name="username" placeholder="用于登录" required>
+                        </div>
+                        <div class="form-group">
+                            <label>密码</label>
+                            <input type="text" name="password" placeholder="请设置密码" required>
+                        </div>
+                        <div class="form-group">
+                            <label>电话</label>
+                            <input type="text" name="phone" placeholder="联系电话（选填）">
+                        </div>
+                        <div class="modal-actions">
+                            <button type="button" class="btn btn-outline" onclick="closeForm()">取消</button>
+                            <button type="submit" class="btn btn-primary">保存</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>姓名</th>
+                        <th>用户名</th>
+                        <th>电话</th>
+                        <th>状态</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for s in staff_list %}
+                    <tr>
+                        <td>{{ s.id }}</td>
+                        <td><strong>{{ s.name }}</strong></td>
+                        <td>{{ s.username }}</td>
+                        <td>{{ s.phone }}</td>
+                        <td><span class="badge badge-success">正常</span></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        function openAddForm() { document.getElementById('staff-form').classList.add('active'); }
+        function closeForm() { document.getElementById('staff-form').classList.remove('active'); }
+        document.getElementById('staff-form').addEventListener('click', function(e) { if (e.target === this) closeForm(); });
+    </script>
+</body>
+</html>

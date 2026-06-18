@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>管理员后台 - 图书借阅管理系统</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="navbar">
+        <div class="brand">📚 图书借阅管理系统</div>
+        <div class="nav-links">
+            <a href="{{ url_for('admin_dashboard') }}" class="active">首页</a>
+            <a href="{{ url_for('admin_books') }}">图书管理</a>
+            <a href="{{ url_for('admin_readers') }}">读者管理</a>
+            <a href="{{ url_for('admin_staff') }}">工作人员</a>
+            <a href="{{ url_for('admin_records') }}">借阅记录</a>
+        </div>
+        <div class="user-info">
+            👑 <span>{{ session.user_name }}</span>（管理员）
+            <a href="{{ url_for('logout') }}" class="btn-logout">退出</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            <div class="flash-messages">
+                {% for category, message in messages %}
+                <div class="flash flash-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            </div>
+            {% endif %}
+        {% endwith %}
+
+        <h2 style="margin-bottom:20px;">📊 系统概览</h2>
+        <div class="stats">
+            <div class="stat-card">
+                <div class="num">{{ book_count }}</div>
+                <div class="label">📖 图书总数</div>
+            </div>
+            <div class="stat-card good">
+                <div class="num">{{ reader_count }}</div>
+                <div class="label">👤 读者数量</div>
+            </div>
+            <div class="stat-card">
+                <div class="num">{{ staff_count }}</div>
+                <div class="label">👔 工作人员</div>
+            </div>
+            <div class="stat-card">
+                <div class="num">{{ borrow_count }}</div>
+                <div class="label">📤 借出中</div>
+            </div>
+            <div class="stat-card warn">
+                <div class="num">{{ overdue_count }}</div>
+                <div class="label">⚠️ 超期未还</div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

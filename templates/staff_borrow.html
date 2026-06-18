@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>办理借书 - 图书借阅管理系统</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="brand">📚 图书借阅管理系统</div>
+        <div class="nav-links">
+            <a href="{{ url_for('staff_dashboard') }}">首页</a>
+            <a href="{{ url_for('staff_borrow') }}" class="active">办理借书</a>
+            <a href="{{ url_for('staff_return') }}">办理还书</a>
+        </div>
+        <div class="user-info">
+            👔 <span>{{ session.user_name }}</span>（工作人员）
+            <a href="{{ url_for('logout') }}" class="btn-logout">退出</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            <div class="flash-messages">
+                {% for category, message in messages %}
+                <div class="flash flash-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            </div>
+            {% endif %}
+        {% endwith %}
+
+        <div class="card" style="max-width:600px;">
+            <h2>📤 办理借书</h2>
+            <form method="POST">
+                <div class="form-group">
+                    <label>读者用户名</label>
+                    <input type="text" name="username" placeholder="输入读者的用户名" required>
+                </div>
+                <div class="form-group">
+                    <label>选择图书</label>
+                    <select name="book_id" required>
+                        <option value="">— 请选择可借图书 —</option>
+                        {% for book in books %}
+                        <option value="{{ book.id }}">《{{ book.title }}》 — {{ book.author }}（¥{{ "%.2f"|format(book.price) }}）</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary">确认借书</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <h2>📖 可借图书列表</h2>
+            <table>
+                <thead>
+                    <tr><th>书名</th><th>作者</th><th>出版社</th><th>价格</th></tr>
+                </thead>
+                <tbody>
+                    {% for book in books %}
+                    <tr>
+                        <td><strong>{{ book.title }}</strong></td>
+                        <td>{{ book.author }}</td>
+                        <td>{{ book.publisher }}</td>
+                        <td>¥{{ "%.2f"|format(book.price) }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,113 @@
+/* 图书借阅管理系统 - 样式表 */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: "Microsoft YaHei", "微软雅黑", sans-serif; background: #f0f2f5; color: #333; min-height: 100vh; }
+a { text-decoration: none; color: #1a73e8; }
+
+/* 导航栏 */
+.navbar { background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,0.1); padding: 0 32px; display: flex; align-items: center; justify-content: space-between; height: 56px; position: sticky; top: 0; z-index: 100; }
+.navbar .brand { font-size: 18px; font-weight: bold; color: #1a73e8; }
+.navbar .nav-links { display: flex; gap: 8px; align-items: center; }
+.navbar .nav-links a { padding: 8px 16px; border-radius: 6px; font-size: 14px; color: #555; transition: all 0.2s; }
+.navbar .nav-links a:hover, .navbar .nav-links a.active { background: #e8f0fe; color: #1a73e8; }
+.navbar .user-info { font-size: 13px; color: #888; }
+.navbar .user-info span { color: #333; font-weight: 500; }
+.navbar .btn-logout { padding: 6px 16px; background: #f44336; color: #fff; border-radius: 6px; font-size: 13px; }
+
+/* 主体 */
+.container { max-width: 1200px; margin: 24px auto; padding: 0 24px; }
+
+/* 卡片 */
+.card { background: #fff; border-radius: 12px; padding: 24px; margin-bottom: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+.card h2 { font-size: 20px; margin-bottom: 16px; color: #1a1a1a; border-bottom: 2px solid #1a73e8; padding-bottom: 10px; }
+.card h3 { font-size: 16px; margin-bottom: 12px; color: #555; }
+
+/* 统计卡片 */
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 24px; }
+.stat-card { background: #fff; border-radius: 12px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); text-align: center; border-left: 4px solid #1a73e8; }
+.stat-card .num { font-size: 36px; font-weight: bold; color: #1a73e8; }
+.stat-card .label { font-size: 14px; color: #888; margin-top: 4px; }
+.stat-card.warn { border-left-color: #f44336; }
+.stat-card.warn .num { color: #f44336; }
+.stat-card.good { border-left-color: #4caf50; }
+.stat-card.good .num { color: #4caf50; }
+
+/* 表格 */
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: 12px 14px; text-align: left; border-bottom: 1px solid #eee; font-size: 14px; }
+th { background: #fafafa; font-weight: 600; color: #555; }
+tr:hover { background: #f8f9ff; }
+.badge { padding: 3px 10px; border-radius: 12px; font-size: 12px; font-weight: 500; }
+.badge-success { background: #e6f7e6; color: #2e7d32; }
+.badge-danger { background: #fdecea; color: #c62828; }
+.badge-warning { background: #fff3e0; color: #e65100; }
+.badge-info { background: #e3f2fd; color: #1565c0; }
+
+/* 表单 */
+.form-group { margin-bottom: 14px; }
+.form-group label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 4px; color: #555; }
+.form-group input, .form-group select { width: 100%; padding: 10px 12px; border: 1px solid #ddd; border-radius: 8px; font-size: 14px; transition: border 0.2s; font-family: inherit; }
+.form-group input:focus, .form-group select:focus { outline: none; border-color: #1a73e8; box-shadow: 0 0 0 3px rgba(26,115,232,0.1); }
+.form-row { display: flex; gap: 12px; }
+.form-row .form-group { flex: 1; }
+
+/* 按钮 */
+.btn { padding: 10px 20px; border-radius: 8px; font-size: 14px; font-weight: 500; border: none; cursor: pointer; transition: all 0.2s; display: inline-block; }
+.btn-primary { background: #1a73e8; color: #fff; }
+.btn-primary:hover { background: #1557b0; }
+.btn-success { background: #4caf50; color: #fff; }
+.btn-success:hover { background: #388e3c; }
+.btn-danger { background: #f44336; color: #fff; }
+.btn-danger:hover { background: #c62828; }
+.btn-warning { background: #ff9800; color: #fff; }
+.btn-warning:hover { background: #e68900; }
+.btn-outline { background: #fff; color: #1a73e8; border: 1px solid #1a73e8; }
+.btn-outline:hover { background: #e8f0fe; }
+.btn-sm { padding: 6px 14px; font-size: 12px; }
+.btn-xs { padding: 3px 10px; font-size: 11px; }
+
+/* 提示消息 */
+.flash-messages { margin-bottom: 16px; }
+.flash { padding: 12px 18px; border-radius: 8px; margin-bottom: 8px; font-size: 14px; }
+.flash-success { background: #e6f7e6; color: #2e7d32; border: 1px solid #a5d6a5; }
+.flash-danger { background: #fdecea; color: #c62828; border: 1px solid #ef9a9a; }
+.flash-warning { background: #fff3e0; color: #e65100; border: 1px solid #ffcc80; }
+.flash-info { background: #e3f2fd; color: #1565c0; border: 1px solid #90caf9; }
+
+/* 登录/注册页面 */
+.auth-page { display: flex; align-items: center; justify-content: center; min-height: 100vh; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+.auth-box { background: #fff; border-radius: 16px; padding: 40px; width: 400px; box-shadow: 0 20px 60px rgba(0,0,0,0.15); }
+.auth-box h1 { text-align: center; font-size: 24px; margin-bottom: 8px; color: #333; }
+.auth-box .subtitle { text-align: center; font-size: 14px; color: #999; margin-bottom: 28px; }
+.auth-box .btn { width: 100%; margin-top: 8px; }
+.auth-box .switch { text-align: center; margin-top: 16px; font-size: 14px; color: #888; }
+
+/* 搜索栏 */
+.search-bar { display: flex; gap: 10px; margin-bottom: 20px; }
+.search-bar input { flex: 1; padding: 10px 14px; border: 1px solid #ddd; border-radius: 8px; font-size: 14px; }
+.search-bar input:focus { outline: none; border-color: #1a73e8; }
+
+/* 借阅列表 */
+.borrow-list { display: grid; gap: 12px; }
+.borrow-item { display: flex; align-items: center; justify-content: space-between; padding: 16px; background: #fafafa; border-radius: 8px; border-left: 4px solid #4caf50; }
+.borrow-item.overdue { border-left-color: #f44336; background: #fff5f5; }
+.borrow-item .info { flex: 1; }
+.borrow-item .info .book-title { font-weight: 600; font-size: 15px; }
+.borrow-item .info .meta { font-size: 13px; color: #888; margin-top: 4px; }
+.borrow-item .actions { display: flex; gap: 8px; }
+
+/* 模态框 */
+.modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 200; align-items: center; justify-content: center; }
+.modal.active { display: flex; }
+.modal-content { background: #fff; border-radius: 16px; padding: 28px; width: 480px; max-height: 80vh; overflow-y: auto; }
+.modal-content h3 { margin-bottom: 16px; }
+.modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; }
+
+/* 响应式 */
+@media (max-width: 768px) {
+    .navbar { padding: 0 16px; }
+    .container { padding: 0 12px; margin: 16px auto; }
+    .stats { grid-template-columns: 1fr 1fr; }
+    table { font-size: 12px; }
+    th, td { padding: 8px 6px; }
+    .auth-box { width: 90%; padding: 24px; }
+}

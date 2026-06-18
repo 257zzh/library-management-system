@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>浏览图书 - 图书借阅管理系统</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="brand">📚 图书借阅管理系统</div>
+        <div class="nav-links">
+            <a href="{{ url_for('reader_dashboard') }}">我的首页</a>
+            <a href="{{ url_for('reader_books') }}" class="active">浏览图书</a>
+            <a href="{{ url_for('reader_history') }}">借阅记录</a>
+        </div>
+        <div class="user-info">
+            📖 <span>{{ session.user_name }}</span>（读者）
+            <a href="{{ url_for('logout') }}" class="btn-logout">退出</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            <div class="flash-messages">
+                {% for category, message in messages %}
+                <div class="flash flash-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            </div>
+            {% endif %}
+        {% endwith %}
+
+        <div class="card">
+            <h2>📖 图书目录</h2>
+            <form class="search-bar" method="GET">
+                <input type="text" name="search" placeholder="搜索书名或作者..." value="{{ search }}">
+                <button type="submit" class="btn btn-primary">搜索</button>
+                {% if search %}
+                <a href="{{ url_for('reader_books') }}" class="btn btn-outline">清除</a>
+                {% endif %}
+            </form>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>书名</th>
+                        <th>作者</th>
+                        <th>出版社</th>
+                        <th>价格</th>
+                        <th>状态</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for book in books %}
+                    <tr>
+                        <td><strong>{{ book.title }}</strong></td>
+                        <td>{{ book.author }}</td>
+                        <td>{{ book.publisher }}</td>
+                        <td>¥{{ "%.2f"|format(book.price) }}</td>
+                        <td>
+                            {% if book.status == 'available' %}
+                            <span class="badge badge-success">可借</span>
+                            {% else %}
+                            <span class="badge badge-danger">已借出</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if book.status == 'available' %}
+                            <a href="{{ url_for('reader_borrow', bid=book.id) }}" class="btn btn-primary btn-sm"
+                               onclick="return confirm('确定要借阅《{{ book.title }}》吗？')">借阅</a>
+                            {% else %}
+                            <span style="color:#999;">暂不可借</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+</html>

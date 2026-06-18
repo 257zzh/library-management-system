@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>读者首页 - 图书借阅管理系统</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="brand">📚 图书借阅管理系统</div>
+        <div class="nav-links">
+            <a href="{{ url_for('reader_dashboard') }}" class="active">我的首页</a>
+            <a href="{{ url_for('reader_books') }}">浏览图书</a>
+            <a href="{{ url_for('reader_history') }}">借阅记录</a>
+        </div>
+        <div class="user-info">
+            📖 <span>{{ session.user_name }}</span>（读者）
+            <a href="{{ url_for('logout') }}" class="btn-logout">退出</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            <div class="flash-messages">
+                {% for category, message in messages %}
+                <div class="flash flash-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            </div>
+            {% endif %}
+        {% endwith %}
+
+        {% if overdue_books %}
+        <div class="card" style="border: 1px solid #f44336;">
+            <h2 style="color: #f44336; border-bottom-color: #f44336;">⚠️ 超期提醒</h2>
+            <div class="borrow-list">
+                {% for b in overdue_books %}
+                <div class="borrow-item overdue">
+                    <div class="info">
+                        <div class="book-title">《{{ b.title }}》</div>
+                        <div class="meta">作者：{{ b.author }} | 应还日期：{{ b.due_date }} | 已超期 {{ b.overdue_days }} 天 | 罚款：{{ b.overdue_days }} 元</div>
+                    </div>
+                    <a href="{{ url_for('reader_return', record_id=b.id) }}" class="btn btn-danger btn-sm">立即归还</a>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="card">
+            <h2>📤 当前借阅</h2>
+            {% if borrowing %}
+            <div class="borrow-list">
+                {% for b in borrowing %}
+                <div class="borrow-item {{ 'overdue' if b.due_date < today }}">
+                    <div class="info">
+                        <div class="book-title">《{{ b.title }}》</div>
+                        <div class="meta">
+                            作者：{{ b.author }} | 借阅日期：{{ b.borrow_date }} | 应还日期：{{ b.due_date }}
+                            {% if b.due_date < today %}
+                            | <span style="color:#f44336;">⚠️ 已超期</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <a href="{{ url_for('reader_return', record_id=b.id) }}" class="btn btn-success btn-sm">归还</a>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p style="color:#999;padding:20px;">暂无在借图书，<a href="{{ url_for('reader_books') }}">去浏览图书</a></p>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>图书管理 - 图书借阅管理系统</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="brand">📚 图书借阅管理系统</div>
+        <div class="nav-links">
+            <a href="{{ url_for('admin_dashboard') }}">首页</a>
+            <a href="{{ url_for('admin_books') }}" class="active">图书管理</a>
+            <a href="{{ url_for('admin_readers') }}">读者管理</a>
+            <a href="{{ url_for('admin_staff') }}">工作人员</a>
+            <a href="{{ url_for('admin_records') }}">借阅记录</a>
+        </div>
+        <div class="user-info">
+            👑 <span>{{ session.user_name }}</span>（管理员）
+            <a href="{{ url_for('logout') }}" class="btn-logout">退出</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            <div class="flash-messages">
+                {% for category, message in messages %}
+                <div class="flash flash-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            </div>
+            {% endif %}
+        {% endwith %}
+
+        <div class="card">
+            <h2>📖 图书管理</h2>
+            <div id="book-form" class="modal">
+                <div class="modal-content">
+                    <h3 id="form-title">添加图书</h3>
+                    <form id="bookForm" method="POST" action="{{ url_for('admin_add_book') }}">
+                        <input type="hidden" name="id" id="book-id">
+                        <div class="form-group">
+                            <label>书名</label>
+                            <input type="text" name="title" id="book-title" placeholder="请输入书名" required>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>作者</label>
+                                <input type="text" name="author" id="book-author" placeholder="作者" required>
+                            </div>
+                            <div class="form-group">
+                                <label>出版社</label>
+                                <input type="text" name="publisher" id="book-publisher" placeholder="出版社">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>价格（元）</label>
+                            <input type="number" name="price" id="book-price" placeholder="价格" step="0.01" min="0">
+                        </div>
+                        <div class="modal-actions">
+                            <button type="button" class="btn btn-outline" onclick="closeForm()">取消</button>
+                            <button type="submit" class="btn btn-primary">保存</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <button class="btn btn-primary" onclick="openAddForm()" style="margin-bottom:16px;">＋ 添加图书</button>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>书名</th>
+                        <th>作者</th>
+                        <th>出版社</th>
+                        <th>价格</th>
+                        <th>状态</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for book in books %}
+                    <tr>
+                        <td>{{ book.id }}</td>
+                        <td><strong>{{ book.title }}</strong></td>
+                        <td>{{ book.author }}</td>
+                        <td>{{ book.publisher }}</td>
+                        <td>¥{{ "%.2f"|format(book.price) }}</td>
+                        <td>
+                            {% if book.status == 'available' %}
+                            <span class="badge badge-success">可借</span>
+                            {% else %}
+                            <span class="badge badge-danger">已借出</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <button class="btn btn-outline btn-xs"
+                                onclick="openEditForm({{ book.id }}, '{{ book.title }}', '{{ book.author }}', '{{ book.publisher }}', {{ book.price }})">编辑</button>
+                            <a href="{{ url_for('admin_delete_book', bid=book.id) }}" class="btn btn-danger btn-xs"
+                                onclick="return confirm('确定要删除《{{ book.title }}》吗？')">删除</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        function openAddForm() {
+            document.getElementById('form-title').textContent = '添加图书';
+            document.getElementById('bookForm').action = "{{ url_for('admin_add_book') }}";
+            document.getElementById('book-id').value = '';
+            document.getElementById('book-title').value = '';
+            document.getElementById('book-author').value = '';
+            document.getElementById('book-publisher').value = '';
+            document.getElementById('book-price').value = '';
+            document.getElementById('book-form').classList.add('active');
+        }
+        function openEditForm(id, title, author, publisher, price) {
+            document.getElementById('form-title').textContent = '编辑图书';
+            document.getElementById('bookForm').action = "{{ url_for('admin_edit_book', bid=999999) }}".replace('999999', id);
+            document.getElementById('book-id').value = id;
+            document.getElementById('book-title').value = title;
+            document.getElementById('book-author').value = author;
+            document.getElementById('book-publisher').value = publisher;
+            document.getElementById('book-price').value = price;
+            document.getElementById('book-form').classList.add('active');
+        }
+        function closeForm() {
+            document.getElementById('book-form').classList.remove('active');
+        }
+        document.getElementById('book-form').addEventListener('click', function(e) {
+            if (e.target === this) closeForm();
+        });
+    </script>
+</body>
+</html>
